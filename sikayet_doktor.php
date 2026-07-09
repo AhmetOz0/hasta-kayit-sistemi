@@ -84,14 +84,7 @@ if ($arama !== '') {
     </style>
 </head>
 <body>
-    <nav class="bk-navbar">
-        <a href="hasta_detay.php?id=<?= $_SESSION['hasta_id'] ?>" class="brand">🏥 BulutKlinik2</a>
-        <div class="nav-links">
-            <a href="hasta_detay.php?id=<?= $_SESSION['hasta_id'] ?>">Profilim</a>
-            <a href="sikayet_doktor.php" class="active">Doktor Bul</a>
-            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
-        </div>
-    </nav>
+    <?php $aktif_sayfa = 'doktor_bul'; require 'navbar_hasta.php'; ?>
 
     <div class="container" style="max-width:900px;">
 

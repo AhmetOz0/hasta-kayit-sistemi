@@ -65,13 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="bk-navbar">
-        <a href="hasta_detay.php?id=<?= $hasta_id ?>" class="brand">🏥 BulutKlinik2</a>
-        <div class="nav-links">
-            <a href="hasta_detay.php?id=<?= $hasta_id ?>">Profilim</a>
-            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
-        </div>
-    </nav>
+    <?php $aktif_sayfa = 'profil'; require 'navbar_hasta.php'; ?>
 
     <div class="container" style="max-width:600px;">
         <a href="hasta_detay.php?id=<?= $hasta_id ?>" class="btn btn-outline-secondary btn-sm mb-3">← Profile Dön</a>

@@ -78,16 +78,7 @@ function durumRenk($d) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="bk-navbar">
-        <a href="dashboard.php" class="brand">🏥 BulutKlinik2</a>
-        <div class="nav-links">
-            <a href="dashboard.php">Dashboard</a>
-            <a href="index.php">Hastalar</a>
-            <a href="doktorlar.php">Doktorlar</a>
-            <a href="randevular.php" class="active">Randevular</a>
-            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
-        </div>
-    </nav>
+    <?php $aktif_sayfa = 'randevular'; require 'navbar_panel.php'; ?>
 
     <div class="container">
         <div class="row">
@@ -173,7 +164,7 @@ function durumRenk($d) {
                                                 <a href="randevular.php?durum=iptal&id=<?= $r['id'] ?>" class="btn btn-secondary btn-sm">✕</a>
                                             <?php endif; ?>
                                             <a href="randevular.php?duzenle=<?= $r['id'] ?>" class="btn btn-warning btn-sm">Düzenle</a>
-                                            <a href="randevular.php?sil=<?= $r['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Silmek istiyor musun?')">Sil</a>
+                                            <a href="randevular.php?sil=<?= $r['id'] ?>" class="btn btn-danger btn-sm" onclick="return bkConfirmSil(this.href, 'Bu randevuyu silmek istiyor musun?')">Sil</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -184,5 +175,6 @@ function durumRenk($d) {
             </div>
         </div>
     </div>
+    <?php require 'confirm_modal.php'; ?>
 </body>
 </html>

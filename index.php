@@ -62,16 +62,7 @@ if ($arama !== '') {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="bk-navbar">
-        <a href="dashboard.php" class="brand">🏥 BulutKlinik2</a>
-        <div class="nav-links">
-            <a href="dashboard.php">Dashboard</a>
-            <a href="index.php" class="active">Hastalar</a>
-            <a href="doktorlar.php">Doktorlar</a>
-            <a href="randevular.php">Randevular</a>
-            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
-        </div>
-    </nav>
+    <?php $aktif_sayfa = 'hastalar'; require 'navbar_panel.php'; ?>
 
     <div class="container">
         <div class="row">
@@ -156,7 +147,7 @@ if ($arama !== '') {
                                         <td style="white-space:nowrap;">
                                             <a href="index.php?duzenle=<?= guvenli($hasta['id']) ?>" class="btn btn-warning btn-sm">Düzenle</a>
                                             <a href="index.php?sil=<?= guvenli($hasta['id']) ?>" class="btn btn-danger btn-sm"
-                                               onclick="return confirm('Bu hastayı silmek istiyor musun?')">Sil</a>
+                                               onclick="return bkConfirmSil(this.href, 'Bu hastayı silmek istiyor musun?')">Sil</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -168,5 +159,6 @@ if ($arama !== '') {
 
         </div>
     </div>
+    <?php require 'confirm_modal.php'; ?>
 </body>
 </html>

@@ -101,17 +101,7 @@ function rolRenk($rol) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="bk-navbar">
-        <a href="dashboard.php" class="brand">🏥 BulutKlinik2</a>
-        <div class="nav-links">
-            <a href="dashboard.php">Dashboard</a>
-            <a href="index.php">Hastalar</a>
-            <a href="doktorlar.php">Doktorlar</a>
-            <a href="randevular.php">Randevular</a>
-            <a href="kullanicilar.php" class="active">Kullanıcılar</a>
-            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
-        </div>
-    </nav>
+    <?php $aktif_sayfa = 'kullanicilar'; require 'navbar_panel.php'; ?>
 
     <div class="container">
 
@@ -205,7 +195,7 @@ function rolRenk($rol) {
                                         <?php if ($k['id'] != $_SESSION['kullanici_id']): ?>
                                             <a href="kullanicilar.php?sil=<?= $k['id'] ?>"
                                                class="btn btn-danger btn-sm"
-                                               onclick="return confirm('Silmek istiyor musun?')">Sil</a>
+                                               onclick="return bkConfirmSil(this.href, 'Bu kullanıcıyı silmek istiyor musun?')">Sil</a>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -216,5 +206,6 @@ function rolRenk($rol) {
             </div>
         </div>
     </div>
+    <?php require 'confirm_modal.php'; ?>
 </body>
 </html>

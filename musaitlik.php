@@ -74,14 +74,7 @@ $musaitlikler = $musaitlikler->fetchAll();
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="bk-navbar">
-        <a href="doktor_panel.php" class="brand">🏥 BulutKlinik2</a>
-        <div class="nav-links">
-            <a href="doktor_panel.php">Panelim</a>
-            <a href="musaitlik.php" class="active">Müsaitlik</a>
-            <span class="user-info">👨‍⚕️ <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
-        </div>
-    </nav>
+    <?php $aktif_sayfa = 'musaitlik'; require 'navbar_doktor.php'; ?>
 
     <div class="container">
         <div class="row">
@@ -135,7 +128,7 @@ $musaitlikler = $musaitlikler->fetchAll();
                                         <td>
                                             <a href="musaitlik.php?sil=<?= $m['id'] ?>"
                                                class="btn btn-danger btn-sm"
-                                               onclick="return confirm('Bu müsaitliği silmek istiyor musun?')">Sil</a>
+                                               onclick="return bkConfirmSil(this.href, 'Bu müsaitliği silmek istiyor musun?')">Sil</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -146,5 +139,6 @@ $musaitlikler = $musaitlikler->fetchAll();
             </div>
         </div>
     </div>
+    <?php require 'confirm_modal.php'; ?>
 </body>
 </html>
