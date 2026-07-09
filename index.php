@@ -1,43 +1,32 @@
 <?php
-/**
- * index.php
- * Ana sayfa: hem formu gösterir, hem gelen veriyi işler, hem listeyi basar.
- */
+session_start();
+if (!isset($_SESSION['kullanici_id'])) { header('Location: login.php'); exit; }
 
-require 'functions.php';   // yardımcı fonksiyonları içeri al
-
-$hata   = '';   // varsa hata mesajı
-$basari = '';   // varsa başarı mesajı
-
-
-// ---- 1) SİLME İŞLEMİ (adres çubuğundan gelir: index.php?sil=ID) ----
-// GET => adres çubuğundaki veriler ($_GET dizisinde durur)
-if (isset($_GET['sil'])) {
-    hasta_sil($_GET['sil']);
-    // Silme sonrası sayfayı temiz adrese yönlendir.
-    // Böylece kullanıcı sayfayı yenilerse aynı silme tekrar çalışmaz.
-    header('Location: index.php');
+// Hasta rolü bu sayfaya giremez
+if ($_SESSION['kullanici_rol'] === 'hasta') {
+    header('Location: hasta_detay.php?id=' . $_SESSION['hasta_id']);
     exit;
 }
+require 'functions.php';
 
+$hata = '';
+$basari = '';
 
-// ---- 2) EKLEME İŞLEMİ (form gönderildiğinde) ----
-// Form "POST" ile gönderilir; veriler $_POST dizisinde gelir.
+if (isset($_GET['sil'])) {
+    hasta_sil($_GET['sil']);
+    header('Location: index.php'); exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // ?? '' => eğer o alan gönderilmediyse boş metin kullan (hata almamak için).
-    // trim() => baştaki/sondaki boşlukları kırpar.
-    $id      = trim($_POST['id'] ?? '');   // boşsa YENİ hasta, doluysa GÜNCELLEME
+    $id      = trim($_POST['id'] ?? '');
     $ad      = trim($_POST['ad'] ?? '');
     $telefon = trim($_POST['telefon'] ?? '');
     $tarih   = trim($_POST['tarih'] ?? '');
     $sikayet = trim($_POST['sikayet'] ?? '');
 
-    // Basit doğrulama: bazı alanlar zorunlu.
     if ($ad === '' || $telefon === '' || $tarih === '') {
-        $hata = 'Ad, telefon ve tarih alanları zorunludur.';
+        $hata = 'Ad, telefon ve tarih zorunludur.';
     } elseif ($id !== '') {
-        // Gizli "id" alanı doluysa, bu bir düzenleme işlemidir.
         hasta_guncelle($id, $ad, $telefon, $tarih, $sikayet);
         $basari = 'Hasta bilgileri güncellendi.';
     } else {
@@ -46,37 +35,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-
-// ---- 3) DÜZENLEME MODU (adres çubuğundan gelir: index.php?duzenle=ID) ----
-// Bu, "şu an hangi hasta düzenleniyor" bilgisini tutar. Yoksa null (hiçbiri).
 $duzenlenen = null;
 if (isset($_GET['duzenle'])) {
     $duzenlenen = hasta_bul($_GET['duzenle']);
 }
 
-
-// ---- 4) Listeyi hazırla ----
 $hastalar = hastalari_getir();
-
-// ---- 5) ARAMA (adres çubuğundan gelir: index.php?ara=ayse) ----
-// trim => boşlukları kırp, ?? '' => hiç gönderilmediyse boş metin kullan.
 $arama = trim($_GET['ara'] ?? '');
 
 if ($arama !== '') {
-    // mb_strtolower: Türkçe karakterleri de doğru küçük harfe çevirir
-    // (normal strtolower "İ" gibi harflerde hataya düşebilir).
     $arama_kucuk = mb_strtolower($arama, 'UTF-8');
-
-    // array_filter: sadece koşulu sağlayan hastaları tutar.
     $hastalar = array_filter($hastalar, function ($h) use ($arama_kucuk) {
-        // Ad, telefon ve şikayet alanlarının hepsini tek bir metinde birleştirip
-        // aranan kelimenin içinde geçip geçmediğine bakıyoruz.
         $birlesik = mb_strtolower($h['ad'] . ' ' . $h['telefon'] . ' ' . $h['sikayet'], 'UTF-8');
         return str_contains($birlesik, $arama_kucuk);
     });
-
-    // array_filter index'leri bozar (0,2,5 gibi), foreach için sorun değil
-    // ama düzenli olsun diye yine de sıfırlayalım.
     $hastalar = array_values($hastalar);
 }
 ?>
@@ -85,124 +57,116 @@ if ($arama !== '') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hasta Kayıt Sistemi</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 16px; color: #1a1a1a; }
-        h1 { font-size: 22px; }
-        form { background: #f5f7fa; padding: 20px; border-radius: 10px; margin-bottom: 24px; }
-        label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
-        input, textarea { width: 100%; padding: 9px; border: 1px solid #cbd2d9; border-radius: 6px; font-size: 14px; }
-        button { margin-top: 14px; background: #2563eb; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; font-size: 14px; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 9px; border-bottom: 1px solid #e5e9ef; font-size: 14px; }
-        th { background: #f0f3f7; }
-        .sil { color: #dc2626; text-decoration: none; font-weight: 600; }
-        .mesaj { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
-        .hata { background: #fee2e2; color: #991b1b; }
-        .basari { background: #dcfce7; color: #166534; }
-        .bos { color: #6b7280; font-style: italic; }
-    </style>
+    <title>BulutKlinik2 — Hastalar</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <nav class="bk-navbar">
+        <a href="dashboard.php" class="brand">🏥 BulutKlinik2</a>
+        <div class="nav-links">
+            <a href="dashboard.php">Dashboard</a>
+            <a href="index.php" class="active">Hastalar</a>
+            <a href="doktorlar.php">Doktorlar</a>
+            <a href="randevular.php">Randevular</a>
+            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
+        </div>
+    </nav>
 
-    <h1>🏥 Hasta Kayıt Sistemi</h1>
+    <div class="container">
+        <div class="row">
 
-    <?php // Mesaj varsa göster ?>
-    <?php if ($hata !== ''): ?>
-        <div class="mesaj hata"><?= guvenli($hata) ?></div>
-    <?php endif; ?>
-    <?php if ($basari !== ''): ?>
-        <div class="mesaj basari"><?= guvenli($basari) ?></div>
-    <?php endif; ?>
+            <!-- Sol: Form -->
+            <div class="col-md-4">
+                <div class="bk-card">
+                    <div class="bk-card-header"><?= $duzenlenen ? '✏️ Hasta Düzenle' : '➕ Yeni Hasta Ekle' ?></div>
+                    <div class="bk-card-body">
+                        <?php if ($hata): ?><div class="alert alert-danger"><?= guvenli($hata) ?></div><?php endif; ?>
+                        <?php if ($basari): ?><div class="alert alert-success"><?= guvenli($basari) ?></div><?php endif; ?>
 
-    <!-- Yeni hasta / düzenleme formu. method="post" => veriyi $_POST ile gönderir.
-         action="index.php" => submit ederken adres çubuğundaki ?duzenle=... kaybolsun,
-         yoksa düzenleme moduna takılı kalırdık. -->
-    <h2 style="margin-bottom:8px;">
-        <?= $duzenlenen ? '✏️ Hasta Düzenle' : '➕ Yeni Hasta Ekle' ?>
-    </h2>
-    <form method="post" action="index.php">
+                        <form method="post" action="index.php">
+                            <input type="hidden" name="id" value="<?= $duzenlenen ? guvenli($duzenlenen['id']) : '' ?>">
+                            <div class="mb-3">
+                                <label class="form-label">Ad Soyad *</label>
+                                <input type="text" name="ad" class="form-control"
+                                       value="<?= $duzenlenen ? guvenli($duzenlenen['ad']) : '' ?>"
+                                       placeholder="Ayşe Yılmaz">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Telefon *</label>
+                                <input type="text" name="telefon" class="form-control"
+                                       value="<?= $duzenlenen ? guvenli($duzenlenen['telefon']) : '' ?>"
+                                       placeholder="0555 123 45 67">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Randevu Tarihi *</label>
+                                <input type="date" name="tarih" class="form-control"
+                                       value="<?= $duzenlenen ? guvenli($duzenlenen['tarih']) : '' ?>">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Şikayet / Not</label>
+                                <textarea name="sikayet" class="form-control" rows="2"
+                                          placeholder="Baş ağrısı..."><?= $duzenlenen ? guvenli($duzenlenen['sikayet']) : '' ?></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100"><?= $duzenlenen ? 'Güncelle' : 'Kaydet' ?></button>
+                            <?php if ($duzenlenen): ?>
+                                <a href="index.php" class="btn btn-outline-secondary w-100 mt-2">İptal</a>
+                            <?php endif; ?>
+                        </form>
+                    </div>
+                </div>
+            </div>
 
-        <!-- Gizli alan: düzenleme modundaysak hastanın id'sini taşır.
-             Kullanıcı bunu görmez ama form gönderilince $_POST['id'] ile gelir.
-             Boşsa (yeni ekleme) PHP tarafında "yeni hasta" olarak anlaşılır. -->
-        <input type="hidden" name="id" value="<?= $duzenlenen ? guvenli($duzenlenen['id']) : '' ?>">
+            <!-- Sağ: Liste -->
+            <div class="col-md-8">
+                <!-- Arama -->
+                <form method="get" class="d-flex gap-2 mb-3">
+                    <input type="text" name="ara" class="form-control"
+                           placeholder="İsim, telefon veya şikayete göre ara..."
+                           value="<?= guvenli($arama) ?>">
+                    <button type="submit" class="btn btn-primary">Ara</button>
+                    <?php if ($arama): ?>
+                        <a href="index.php" class="btn btn-outline-secondary">Temizle</a>
+                    <?php endif; ?>
+                </form>
 
-        <label>Ad Soyad *</label>
-        <input type="text" name="ad" placeholder="Ör: Ayşe Yılmaz"
-               value="<?= $duzenlenen ? guvenli($duzenlenen['ad']) : '' ?>">
+                <div class="bk-card">
+                    <div class="bk-card-header">
+                        👥 Kayıtlı Hastalar (<?= count($hastalar) ?>)
+                        <?php if ($arama): ?>
+                            <span class="text-muted" style="font-size:13px; font-weight:400;">— "<?= guvenli($arama) ?>" için sonuçlar</span>
+                        <?php endif; ?>
+                    </div>
+                    <?php if (count($hastalar) === 0): ?>
+                        <div class="bk-card-body text-muted">Henüz hasta kaydı yok.</div>
+                    <?php else: ?>
+                        <table class="table bk-table mb-0">
+                            <thead><tr><th>Ad Soyad</th><th>Telefon</th><th>Tarih</th><th>Şikayet</th><th></th></tr></thead>
+                            <tbody>
+                                <?php foreach ($hastalar as $hasta): ?>
+                                    <tr>
+                                        <td>
+                                            <a href="hasta_detay.php?id=<?= guvenli($hasta['id']) ?>" style="color:var(--primary)">
+                                                <?= guvenli($hasta['ad']) ?>
+                                            </a>
+                                        </td>
+                                        <td><?= guvenli($hasta['telefon']) ?></td>
+                                        <td><?= guvenli($hasta['tarih']) ?></td>
+                                        <td><?= guvenli($hasta['sikayet']) ?></td>
+                                        <td style="white-space:nowrap;">
+                                            <a href="index.php?duzenle=<?= guvenli($hasta['id']) ?>" class="btn btn-warning btn-sm">Düzenle</a>
+                                            <a href="index.php?sil=<?= guvenli($hasta['id']) ?>" class="btn btn-danger btn-sm"
+                                               onclick="return confirm('Bu hastayı silmek istiyor musun?')">Sil</a>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+                </div>
+            </div>
 
-        <label>Telefon *</label>
-        <input type="text" name="telefon" placeholder="Ör: 0555 123 45 67"
-               value="<?= $duzenlenen ? guvenli($duzenlenen['telefon']) : '' ?>">
-
-        <label>Randevu Tarihi *</label>
-        <input type="date" name="tarih"
-               value="<?= $duzenlenen ? guvenli($duzenlenen['tarih']) : '' ?>">
-
-        <label>Şikayet / Not</label>
-        <textarea name="sikayet" rows="2" placeholder="Ör: Baş ağrısı"><?= $duzenlenen ? guvenli($duzenlenen['sikayet']) : '' ?></textarea>
-
-        <button type="submit"><?= $duzenlenen ? 'Güncelle' : 'Kaydet' ?></button>
-        <?php if ($duzenlenen): ?>
-            <a href="index.php" style="margin-left:10px; font-size:13px; color:#6b7280;">İptal</a>
-        <?php endif; ?>
-    </form>
-
-    <!-- Arama formu. method="get" => veriyi adres çubuğuna ekler (?ara=...) -->
-    <form method="get" style="display:flex; gap:8px; margin-bottom:16px;">
-        <input
-            type="text"
-            name="ara"
-            placeholder="İsim, telefon veya şikayete göre ara..."
-            value="<?= guvenli($arama) ?>"
-            style="flex:1;">
-        <button type="submit" style="margin-top:0;">Ara</button>
-        <?php if ($arama !== ''): ?>
-            <a href="index.php" style="align-self:center; font-size:13px; color:#6b7280;">Temizle</a>
-        <?php endif; ?>
-    </form>
-
-    <h2>
-        Kayıtlı Hastalar (<?= count($hastalar) ?>)
-        <?php if ($arama !== ''): ?>
-            <span style="font-size:13px; font-weight:400; color:#6b7280;">
-                — "<?= guvenli($arama) ?>" için sonuçlar
-            </span>
-        <?php endif; ?>
-    </h2>
-
-    <?php if (count($hastalar) === 0): ?>
-        <p class="bos">Henüz hasta kaydı yok.</p>
-    <?php else: ?>
-        <table>
-            <tr>
-                <th>Ad Soyad</th>
-                <th>Telefon</th>
-                <th>Tarih</th>
-                <th>Şikayet</th>
-                <th></th>
-            </tr>
-            <?php foreach ($hastalar as $hasta): ?>
-                <tr>
-                    <!-- Dikkat: kullanıcı verisini guvenli() ile basıyoruz -->
-                    <td><?= guvenli($hasta['ad']) ?></td>
-                    <td><?= guvenli($hasta['telefon']) ?></td>
-                    <td><?= guvenli($hasta['tarih']) ?></td>
-                    <td><?= guvenli($hasta['sikayet']) ?></td>
-                    <td style="white-space:nowrap;">
-                        <a href="index.php?duzenle=<?= guvenli($hasta['id']) ?>"
-                           style="color:#2563eb; text-decoration:none; font-weight:600; margin-right:10px;">Düzenle</a>
-                        <a class="sil"
-                           href="index.php?sil=<?= guvenli($hasta['id']) ?>"
-                           onclick="return confirm('Bu hastayı silmek istiyor musun?')">Sil</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    <?php endif; ?>
-
+        </div>
+    </div>
 </body>
 </html>
