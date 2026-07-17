@@ -41,7 +41,19 @@ function durumRenk($d) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <?php $aktif_sayfa = 'dashboard'; require 'navbar_panel.php'; ?>
+    <nav class="bk-navbar">
+        <a href="anasayfa.php" class="brand">🏥 BulutKlinik2</a>
+        <div class="nav-links">
+            <a href="dashboard.php" class="active">Dashboard</a>
+            <a href="index.php">Hastalar</a>
+            <a href="doktorlar.php">Doktorlar</a>
+            <a href="randevular.php">Randevular</a>
+            <?php if ($_SESSION['kullanici_rol'] === 'admin'): ?>
+                <a href="kullanicilar.php">Kullanıcılar</a>
+            <?php endif; ?>
+            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
+        </div>
+    </nav>
 
     <div class="container">
         <h5 class="mb-4">Hoş geldin, <?= guvenli($_SESSION['kullanici_ad']) ?>! 👋</h5>

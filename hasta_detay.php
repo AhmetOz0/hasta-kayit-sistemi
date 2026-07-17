@@ -4,20 +4,18 @@ if (!isset($_SESSION['kullanici_id'])) { header('Location: login.php'); exit; }
 require 'db.php';
 require 'functions.php';
 
-$id = $_GET['id'] ?? null;
-if (!$id) { header('Location: index.php'); exit; }
+// Hasta rolündeyse id'yi URL'den değil session'dan al
+if ($_SESSION['kullanici_rol'] === 'hasta') {
+    if (empty($_SESSION['hasta_id'])) { header('Location: logout.php'); exit; }
+    $id = $_SESSION['hasta_id']; // URL'deki ?id= yok sayılır
+} else {
+    // Doktor, admin, resepsiyon için URL'den al
+    $id = $_GET['id'] ?? null;
+    if (!$id) { header('Location: index.php'); exit; }
+}
 
 $hasta = hasta_bul($id);
 if (!$hasta) { header('Location: index.php'); exit; }
-
-// Hasta rolündeyse sadece kendi sayfasını görebilir
-if ($_SESSION['kullanici_rol'] === 'hasta') {
-    if (empty($_SESSION['hasta_id'])) { header('Location: logout.php'); exit; }
-    if ($_SESSION['hasta_id'] != $id) {
-        header('Location: hasta_detay.php?id=' . $_SESSION['hasta_id']);
-        exit;
-    }
-}
 
 $hata   = '';
 $basari = '';
@@ -103,13 +101,22 @@ $randevular = $stmt->fetchAll();
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <?php
-    if ($_SESSION['kullanici_rol'] !== 'hasta') {
-        $aktif_sayfa = 'hastalar'; require 'navbar_panel.php';
-    } else {
-        $aktif_sayfa = 'profil'; require 'navbar_hasta.php';
-    }
-    ?>
+    <nav class="bk-navbar">
+        <a href="anasayfa.php" class="brand">🏥 BulutKlinik2</a>
+        <div class="nav-links">
+            <?php if ($_SESSION['kullanici_rol'] !== 'hasta'): ?>
+                <a href="dashboard.php">Dashboard</a>
+                <a href="index.php">Hastalar</a>
+                <a href="doktorlar.php">Doktorlar</a>
+                <a href="randevular.php">Randevular</a>
+            <?php else: ?>
+                <a href="hasta_detay.php" class="active">Profilim</a>
+                <a href="sikayet_doktor.php">🔍 Doktor Bul</a>
+                <a href="doktorlar_liste.php">Doktorlarımız</a>
+            <?php endif; ?>
+            <span class="user-info">👤 <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
+        </div>
+    </nav>
 
     <div class="container">
         <?php if ($_SESSION['kullanici_rol'] !== 'hasta'): ?>

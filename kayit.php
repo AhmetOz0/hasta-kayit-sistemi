@@ -81,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="auth-page">
     <div class="auth-box" style="max-width:460px;">
+        <a href="anasayfa.php" style="display:inline-block; margin-bottom:16px; font-size:13px; color:var(--text-muted); text-decoration:none;">&larr; Ana Sayfaya Dön</a>
         <div class="logo">
             <h1>🏥 BulutKlinik2</h1>
             <p>Hasta Kayıt Formu</p>

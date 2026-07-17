@@ -17,7 +17,7 @@ $aktif = $aktif_sayfa ?? '';
 
         <?php if (isset($_SESSION['kullanici_id'])): ?>
             <?php if ($_SESSION['kullanici_rol'] === 'hasta'): ?>
-                <a href="hasta_detay.php?id=<?= $_SESSION['hasta_id'] ?>"
+                <a href="hasta_detay.php"
                    class="<?= $aktif === 'profil' ? 'active' : '' ?>">Profilim</a>
                 <a href="sikayet_doktor.php"
                    class="<?= $aktif === 'doktor_bul' ? 'active' : '' ?>">🔍 Doktor Bul</a>

@@ -81,7 +81,14 @@ if (isset($_GET['durum'])) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <?php $aktif_sayfa = 'panel'; require 'navbar_doktor.php'; ?>
+    <nav class="bk-navbar">
+        <a href="anasayfa.php" class="brand">🏥 BulutKlinik2</a>
+        <div class="nav-links">
+            <a href="doktor_panel.php" class="active">Panelim</a>
+            <a href="musaitlik.php">Müsaitlik</a>
+            <span class="user-info">👨‍⚕️ <?= guvenli($_SESSION['kullanici_ad']) ?> | <a href="logout.php">Çıkış</a></span>
+        </div>
+    </nav>
 
     <div class="container">
 

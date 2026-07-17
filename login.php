@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Role göre yönlendir
             if ($kullanici['rol'] === 'hasta' && !empty($kullanici['hasta_id'])) {
-                header('Location: hasta_detay.php?id=' . $kullanici['hasta_id']);
+                header('Location: hasta_detay.php'); // id yok, session'dan alınacak
             } elseif ($kullanici['rol'] === 'doktor') {
                 header('Location: doktor_panel.php');
             } else {
@@ -53,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="auth-page">
     <div class="auth-box">
+        <a href="anasayfa.php" style="display:inline-block; margin-bottom:16px; font-size:13px; color:var(--text-muted); text-decoration:none;">&larr; Ana Sayfaya Dön</a>
         <div class="logo">
             <h1>🏥 BulutKlinik2</h1>
             <p>Klinik Yönetim Sistemi</p>
